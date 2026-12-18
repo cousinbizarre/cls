@@ -13,7 +13,7 @@ use std::{clone::Clone, path::PathBuf};
 /// # Example
 ///
 /// ```
-/// use framels::paths::{Join, Paths};
+/// use cls::paths::{Join, Paths};
 /// use std::path::PathBuf;
 ///
 /// let paths = Paths::from(vec![PathBuf::from("foo"), PathBuf::from("bar")]);
@@ -46,7 +46,7 @@ pub trait New {
 /// ## Example
 ///
 /// ```rust
-/// use framels::paths::Paths;
+/// use cls::paths::Paths;
 /// use std::path::PathBuf;
 ///
 /// let paths = Paths::from(vec![PathBuf::from("foo"), PathBuf::from("bar")]);
@@ -67,7 +67,7 @@ impl Paths {
     /// ## Example
     ///
     /// ```rust
-    /// use framels::paths::Paths;
+    /// use cls::paths::Paths;
     /// use std::path::PathBuf;
     ///
     /// let paths = Paths::from(vec![PathBuf::from("foo"), PathBuf::from("bar")]);
@@ -85,7 +85,7 @@ impl Paths {
     /// ## Example
     ///
     /// ```rust
-    /// use framels::paths::Paths;
+    /// use cls::paths::Paths;
     /// use std::path::PathBuf;
     ///
     /// let paths = Paths::from(vec![PathBuf::from("foo"), PathBuf::from("bar")]);
@@ -109,7 +109,7 @@ impl Paths {
     /// ## Example
     ///
     /// ```rust
-    /// use framels::paths::Paths;
+    /// use cls::paths::Paths;
     /// use std::path::PathBuf;
     ///
     /// let paths = Paths::from(vec![PathBuf::from("foo"), PathBuf::from("bar")]);
@@ -127,7 +127,7 @@ impl Paths {
     /// ## Example
     ///
     /// ```rust
-    /// use framels::paths::Paths;
+    /// use cls::paths::Paths;
     /// use std::path::PathBuf;
     ///
     /// let input_vec = vec![PathBuf::from("foo"), PathBuf::from("bar")];
@@ -182,7 +182,7 @@ impl PathsPacked {
     /// ## Example
     ///
     /// ```rust
-    /// use framels::paths::PathsPacked;
+    /// use cls::paths::PathsPacked;
     /// use std::path::PathBuf;
     ///
     /// let input_vec = vec![PathBuf::from("foo"), PathBuf::from("bar")];

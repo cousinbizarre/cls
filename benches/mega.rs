@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
-use framels::{
+use cls::{
     basic_listing, extended_listing, parse_dir,
     paths::{Paths, PathsPacked},
 };

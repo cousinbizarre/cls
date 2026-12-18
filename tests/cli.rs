@@ -14,7 +14,7 @@ fn get_error_missing_folder_localize() -> String {
 
 #[test]
 fn file_doesnt_exist() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd: Command = Command::cargo_bin("fls")?;
+    let mut cmd: Command = Command::cargo_bin("cls")?;
 
     cmd.arg("./samples/toto/");
     cmd.assert()
@@ -26,30 +26,30 @@ fn file_doesnt_exist() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn file_exist() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("./samples/small/");
     cmd.assert()
         .success()
-        .stdout(predicate::str::contains("aaa.***.tif@1-5\nfoo_bar.exr"));
+        .stdout(predicate::str::contains("aaa.[001:005].tif\nfoo_bar.exr"));
 
     Ok(())
 }
 #[test]
 fn cli_version() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-V");
     cmd.assert()
         .success()
-        .stdout(predicate::str::contains("framels 0.7.8"));
+        .stdout(predicate::str::contains("cls 0.7.8"));
 
     Ok(())
 }
 
 #[test]
 fn cli_help() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-h");
     cmd.assert().success().stdout(predicate::str::contains(
@@ -61,7 +61,7 @@ fn cli_help() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn cli_listing() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-l").arg("./samples/small/");
     cmd.assert().success().stdout(predicate::str::contains(
@@ -72,8 +72,40 @@ fn cli_listing() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
+fn cli_listing_without_trailing_separator() -> Result<(), Box<dyn std::error::Error>> {
+    let mut cmd = Command::cargo_bin("cls")?;
+
+    cmd.arg("-l").arg("./samples/small");
+    cmd.assert().success().stdout(predicate::str::contains(
+        "./samples/small/foo_bar.exr layer #0 w x h: 8 x 8;",
+    ));
+
+    Ok(())
+}
+
+#[test]
+fn cli_big_listing() -> Result<(), Box<dyn std::error::Error>> {
+    let mut cmd = Command::cargo_bin("cls")?;
+
+    cmd.arg("./samples/big/");
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "RenderPass_Pcam_1_[00000:00096].exr\n",
+        ))
+        .stdout(predicate::str::contains(
+            "RenderPass_Ncam_1_[00000:00041,00043:00096].exr\n",
+        ))
+        .stdout(predicate::str::contains(
+            "RenderPass_Occlusion_1_[074].exr\n",
+        ));
+
+    Ok(())
+}
+
+#[test]
 fn cli_listing_recursive() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-l").arg("-r").arg("./samples/");
     cmd.assert()
@@ -85,7 +117,7 @@ fn cli_listing_recursive() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn cli_tree() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-t").arg("-r").arg("./samples");
     cmd.assert()
@@ -97,7 +129,7 @@ fn cli_tree() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn cli_tree_with_listing() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-t").arg("-l").arg("-r").arg("./samples");
     cmd.assert()
@@ -109,7 +141,7 @@ fn cli_tree_with_listing() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn cli_tree_with_listing_and_recursive() -> Result<(), Box<dyn std::error::Error>> {
-    let mut cmd = Command::cargo_bin("fls")?;
+    let mut cmd = Command::cargo_bin("cls")?;
 
     cmd.arg("-t").arg("-l").arg("-r").arg("./samples");
     cmd.assert()

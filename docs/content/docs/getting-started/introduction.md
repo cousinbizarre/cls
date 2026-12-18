@@ -1,6 +1,6 @@
 +++
 title = "Introduction"
-description = "fls is a simple command line to pack frames sequence in a terminal way"
+description = "cls is a simple command line to pack frames sequence in a terminal way"
 date = 2021-05-01T08:00:00+00:00
 updated = 2021-05-01T08:00:00+00:00
 draft = false
@@ -9,14 +9,14 @@ sort_by = "weight"
 template = "docs/page.html"
 
 [extra]
-lead = 'fls is a simple command line to pack frames sequence in a terminal way'
+lead = 'cls is a simple command line to pack frames sequence in a terminal way'
 toc = true
 top = false
 +++
 
 ## Quick Start
 
-One page summary of how to start to use framels. [Quick Start →](../quick-start/)
+One page summary of how to start to use cls. [Quick Start →](../quick-start/)
 
 ## Go further
 

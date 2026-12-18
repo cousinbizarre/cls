@@ -16,7 +16,8 @@ top = false
 
 ## Basic listing of the library
 
-The library is documented with rustdoc and you can find the documentation [here](https://docs.rs/framels/latest/framels/).
+The library is documented with rustdoc, run `cargo doc --open` at the root of
+the repository to read the documentation.
 
 But here is a basic listing of the library
 
@@ -24,7 +25,7 @@ But here is a basic listing of the library
 
 The function **basic_listing** is the main function of the library it use a list of
 filename as in input and pack the frame sequences using a new filename
-like `toto.***.jpg@158-179`
+like `toto.[0158:0179].jpg`
 It take a `Vec<String>` of entries as an input
 
 - Pack the frames
@@ -33,7 +34,7 @@ It take a `Vec<String>` of entries as an input
 ### Example
 
 ```rust
-use framels::{basic_listing, parse_dir, paths::{Paths, PathsPacked}};
+use cls::{basic_listing, parse_dir, paths::{Paths, PathsPacked}};
 
 let source = "./samples/big".to_string();
 let paths: Paths = parse_dir(&source);

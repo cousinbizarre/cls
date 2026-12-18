@@ -9,8 +9,8 @@
 ## Output exemple
 
 ```bash
-❯ fls
-pizza.****.exr@101-133
+❯ cls
+pizza.[0101:0133].exr
 
 ❯ lsseq
 pizza.[0101-0133].exr

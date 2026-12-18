@@ -203,6 +203,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f46ad14479a25103f283c0f10005961cf086d8dc42205bb44c46ac563475dca6"
 
 [[package]]
+name = "cls"
+version = "0.7.8"
+dependencies = [
+ "assert_cmd",
+ "clap",
+ "criterion",
+ "exr",
+ "jwalk",
+ "lazy_static",
+ "predicates",
+ "rayon",
+ "regex",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "wide",
+]
+
+[[package]]
 name = "colorchoice"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -337,25 +356,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b09cf3155332e944990140d967ff5eceb70df778b34f77d8075db46e4704e6d8"
 dependencies = [
  "num-traits",
-]
-
-[[package]]
-name = "framels"
-version = "0.7.8"
-dependencies = [
- "assert_cmd",
- "clap",
- "criterion",
- "exr",
- "jwalk",
- "lazy_static",
- "predicates",
- "rayon",
- "regex",
- "serde",
- "serde_json",
- "sys-locale",
- "wide",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 +++
 title = "Quick Start"
-description = "How to start using fls?"
+description = "How to start using cls?"
 date = 2021-05-01T08:20:00+00:00
 updated = 2021-05-01T08:20:00+00:00
 draft = false
@@ -9,7 +9,7 @@ sort_by = "weight"
 template = "docs/page.html"
 
 [extra]
-lead = "How to start using fls?"
+lead = "How to start using cls?"
 toc = true
 top = false
 +++
@@ -26,71 +26,72 @@ a standard machine with an OS listed below:
 
 ### Terminal
 
-Before using `fls` you need to have the adminstrator right and terminal application
+Before using `cls` you need to have the adminstrator right and terminal application
 like **powershell** or **gnome-terminal**
 
 ## Installation
 
 ### Pre-compile bin
 
-You can download the last version <https://github.com/forticheprod/fls/releases>
+You can download the last version <https://github.com/cousinbizarre/cls/releases>
 
 #### Windows
 
 - Unzip the folder
-- Copy the `fls.exe` file into `C:\program files\Fls`
-- Add the path `C:\program files\Fls` to the `PATH` environement variable
+- Copy the `cls.exe` file into `C:\program files\Cls`
+- Add the path `C:\program files\Cls` to the `PATH` environement variable
 
 #### Linux
 
 - Untar the folder
-- Copy the `fls` binary into `/usr/bin`
+- Copy the `cls` binary into `/usr/bin`
 
 ### From Cargo
 
-You can install via [<https://crates.io/>](https://crates.io/crates/framels)
+**cls** is not published on <https://crates.io/>, the crate named `cls` over
+there is an other project. You can install from the git repository.
 
-- Run `cargo install framels`
+- Run `cargo install --git https://github.com/cousinbizarre/cls`
 - Check `~/.cargo/bin/` is added to path if not add it
 
 ## Usage
 
 ### Help
 
-Run `fls --help`
+Run `cls --help`
 
 ### Basic
 
 #### Current directory
 
-Run `fls` to list your current directory.
+Run `cls` to list your current directory.
 
 ```bash
 $ touch aaa.001.tif aaa.002.tif aaa.003.tif aaa.004.tif aaa.005.tif foo_bar.exr
-$ fls
+$ cls
 foo_bar.exr
-aaa.***.tif@1-5
+aaa.[001:005].tif
 ```
 
 #### Specific directory
 
-Run `fls /path/of/directory/` to list a specific directory.
+Run `cls /path/of/directory/` to list a specific directory.
 
 Exemple with the sample set **big** at the root level of the repo
 
 ```bash
-$ fls ./samples/big/
-RenderPass_Pcam_1_*****.exr@0-96
-RenderPass_Beauty_1_*****.exr@0-96
-RenderPass_IndDiffuse_1_*****.exr@0-96
-RenderPass_Ncam_1_*****.exr@0-41,43-96
-RenderPass_Specular_1_*****.exr@0-96
-RenderPass_Id_1_*****.exr@0-96
-RenderPass_Occlusion_1_***.exr@74
-RenderPass_Reflection_1_*****.exr@0-96
-RenderPass_SpecularRim_1_*****.exr@0-96
+$ cls ./samples/big/
+RenderPass_Pcam_1_[00000:00096].exr
+RenderPass_Beauty_1_[00000:00096].exr
+RenderPass_IndDiffuse_1_[00000:00096].exr
+RenderPass_Ncam_1_[00000:00041,00043:00096].exr
+RenderPass_Specular_1_[00000:00096].exr
+RenderPass_Id_1_[00000:00096].exr
+RenderPass_Occlusion_1_[074].exr
+RenderPass_Reflection_1_[00000:00096].exr
+RenderPass_SpecularRim_1_[00000:00096].exr
 RenderPass_Ncam_1_00042.exr.bkp
-RenderPass_DiffuseKey_1_*****.exr@0-96
-RenderPass_Diffuse_1_*****.exr@0-96
-RenderPass_Occlusion_1_*****.exr@0-73,75-96
+RenderPass_DiffuseKey_1_[00000:00096].exr
+RenderPass_Diffuse_1_[00000:00096].exr
+RenderPass_Occlusion_1_[00000:00073,00075:00096].exr
 ```

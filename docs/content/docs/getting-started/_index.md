@@ -1,6 +1,6 @@
 +++
 title = "Getting Started"
-description = "Quick start of the fls usage"
+description = "Quick start of the cls usage"
 date = 2025-05-01T08:00:00+00:00
 updated = 2021-05-01T08:00:00+00:00
 template = "docs/section.html"

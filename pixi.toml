@@ -1,12 +1,12 @@
 [project]
-name = "fls"
+name = "cls"
 version = "0.5.3"
 description = "a simple command line tool to list frame sequence in friendly way"
 authors = ["Philippe Llerena <philippe.llerena@forticheprod.com>"]
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64"]
 readme = "README.md"
-repository = "https://github.com/forticheprod/fls"
+repository = "https://github.com/cousinbizarre/cls"
 
 [tasks]
 release = "cargo build --release"
