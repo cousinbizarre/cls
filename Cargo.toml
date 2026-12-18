@@ -1,16 +1,16 @@
 [package]
-name = "framels"
+name = "cls"
 version = "0.7.8"
 edition = "2024"
 authors = ["Philippe Llerena<philippe.llerena@gmail.com>"]
 description = "a simple command line tool to list frame sequence in friendly way"
 readme = "README.md"
 license-file = "LICENSE"
-repository = "https://github.com/forticheprod/fls"
+repository = "https://github.com/cousinbizarre/cls"
 exclude = ["images", "samples", ".devcontainer", ".github", "comparaison"]
 
 [[bin]]
-name = "fls"
+name = "cls"
 path = "src/main.rs"
 
 [profile.release]

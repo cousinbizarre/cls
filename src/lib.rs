@@ -1,16 +1,21 @@
-//! # framels
+//! # cls
 //!
-//! **framels** is a library and a binary to list files and directorys like `ls`
+//! **cls** is a library and a binary to list files and directorys like `ls`
 //! style and return a packed
 //! sequence of files. This lib is industry oriented for Animation and VFX,
 //! using a lot a frames sequences.
+//! It is a fork of [fls](https://github.com/forticheprod/fls) from Fortiche
+//! Production.
 //! The main objective is to be the fastest as possible using rustlang.
 //!
 //! ## Key concept
 //!
 //! The key concept of the library is to pack frames sequences in a new
-//! filename like `toto.***.jpg@158-179`. It use a regex to extract the frame
-//! number and pack the frames. The regex is `(?x)(.*)(\.|_)(?P<frames>\d{2,9})\.(\w{2,5})$`.
+//! filename like `toto.[0158:0179].jpg`, the presentation used at BUF
+//! Compagnie: the frame range is written between brackets, in place of the
+//! frame number, with the padding of the files on disk. Missing frames split
+//! the range, like `toto.[0158:0164,0166:0179].jpg`. It use a regex to
+//! extract the frame number and pack the frames. The regex is `(?x)(.*)(\.|_)(?P<frames>[0-9]{2,9})\.(\w{2,5})$`.
 //! It results in the limitations of only:
 //!
 //! - `.` or `_` as a separator between the filename and the frame number.
@@ -25,9 +30,9 @@
 //! ## Command line
 //!
 //!
-//! framels is also a command line tool to list directory and pack frames in
+//! cls is also a command line tool to list directory and pack frames in
 //! sequences. It's a bit like `ls` but for frames sequences.
-//! You can use the short cut `fls` to call the binary.
+//! The binary is called `cls`.
 //!
 //! ## Example
 //!
@@ -35,10 +40,10 @@
 //! directory and subdirectory.
 //!
 //! ```bash
-//! $ fls --recursive ./samples/small
+//! $ cls --recursive ./samples/small
 //! ./samples/small
-//! ./samples/small/aaa.***.tif@1-5
-//! ./samples/small/foo_bar.ex
+//! ./samples/small/aaa.[001:005].tif
+//! ./samples/small/foo_bar.exr
 //! ```
 //!
 //! ## Library
@@ -73,7 +78,7 @@
 //!
 //! The [basic_listing] function is the main function of the library it use a
 //! list of filename as in input and pack the frame sequences using a new
-//! filename like `toto.***.jpg@158-179`
+//! filename like `toto.[0158:0179].jpg`
 //!
 //! #### extended_listing
 //!
@@ -87,7 +92,7 @@
 //! ### Example
 //!
 //! ```rust
-//! use framels::{basic_listing, extended_listing, parse_dir, paths::{Paths,Join}, recursive_dir};
+//! use cls::{basic_listing, extended_listing, parse_dir, paths::{Paths,Join}, recursive_dir};
 //!
 //! fn main() {
 //!    // Perform directory listing
@@ -143,21 +148,25 @@ pub fn recursive_dir(input_path: &str) -> Paths {
 /// This function extract the matching group based on regex already compile to
 /// a tuple of string. For exemple toto.458.jpg should return
 /// (toto.***.jpg, 458)
+///
+/// The masked filename is only used internally, as the key to group the
+/// frames of a same sequence: one `*` per digit, so two sequences with a
+/// different padding are never mixed.
 #[inline(always)]
 fn extract_regex(x: &str) -> (String, String) {
     lazy_static! {
-        static ref RE_FLS: Regex = Regex::new(r"(?x)(.*)(\.|_)(?P<frames>\d{2,9})\.(\w{2,5})$")
+        static ref RE_CLS: Regex = Regex::new(r"(?x)(.*)(\.|_)(?P<frames>[0-9]{2,9})\.(\w{2,5})$")
             .expect("Can't compile regex");
     }
-    let result_caps: Option<Captures> = RE_FLS.captures(&x);
-    match result_caps {
+    let result_caps: Option<Captures> = RE_CLS.captures(x);
+    match result_caps.and_then(|caps| caps.name("frames")) {
         None => (x.to_string(), "None".to_string()),
-        caps_wrap => {
-            let caps = caps_wrap.unwrap();
-            (
-                x.replace(&caps["frames"], &"*".repeat(caps["frames"].len())),
-                caps["frames"].to_string(),
-            )
+        Some(frames) => {
+            // Only mask the frame number itself, not every occurence of the
+            // same digits in the path
+            let mut masked = x.to_string();
+            masked.replace_range(frames.range(), &"*".repeat(frames.len()));
+            (masked, frames.as_str().to_string())
         }
     }
 }
@@ -253,7 +262,13 @@ fn group_continuity(data: &[isize]) -> Vec<Vec<isize>> {
 /// - convert vector of string into vector of isize
 /// - analyse the continuity
 /// - convert group of continuity into a concat string
+///
+/// The frames keep the padding they have on disk, a continuity group is
+/// written `first:last` and the groups are separated by a `,`, for exemple
+/// `0001:0003,0005`
 fn create_frame_string(value: Vec<String>) -> String {
+    // Every frame of a sequence has the same amount of digits
+    let width: usize = value.first().map_or(0, |frame| frame.len());
     let mut converted_vec_isize: Vec<isize> = value
         .into_iter()
         .map(|x| x.parse().expect("Failed to parse integer"))
@@ -265,13 +280,35 @@ fn create_frame_string(value: Vec<String>) -> String {
         .into_iter()
         .map(|x| {
             if x.len() == 1 {
-                x[0].to_string()
+                format!("{:0width$}", x[0])
             } else {
-                format!("{}-{}", x.first().unwrap(), x.last().unwrap())
+                format!(
+                    "{:0width$}:{:0width$}",
+                    x.first().unwrap(),
+                    x.last().unwrap()
+                )
             }
         })
         .collect::<Vec<String>>()
         .join(",")
+}
+
+/// Split a masked filename around its frame number and return what is before
+/// and what is after, for exemple (`toto.`, `.jpg`) for `toto.***.jpg` and a
+/// width of 3.
+///
+/// The frame number is always right before the `.` of the extension.
+fn split_masked(masked: &str, width: usize) -> (&str, &str) {
+    let end: usize = masked.rfind('.').expect("A sequence has an extension");
+    (&masked[..end - width], &masked[end..])
+}
+
+/// Write a sequence the way it is presented at BUF Compagnie: the frame range
+/// is between brackets, in place of the frame number, for exemple
+/// `toto.[0158:0179].jpg`
+fn pack_sequence(masked: &str, frames: Vec<String>) -> String {
+    let (head, tail) = split_masked(masked, frames[0].len());
+    format!("{}[{}]{}", head, create_frame_string(frames), tail)
 }
 
 /// # basic_listing
@@ -281,7 +318,7 @@ fn create_frame_string(value: Vec<String>) -> String {
 ///
 /// This function is the main function of the library it use a list of
 /// filename as in input and pack the frame sequences using a new filename
-/// like `toto.***.jpg@158-179`
+/// like `toto.[0158:0179].jpg`
 ///
 /// It take a `Vec<String>` of entries as an input
 ///  - Pack the frames
@@ -292,20 +329,20 @@ fn create_frame_string(value: Vec<String>) -> String {
 /// ### Example of output
 ///
 /// ```bash
-/// ./samples/small/aaa.***.tif@1-5
-/// ./samples/small/foo_bar.ex
+/// ./samples/small/aaa.[001:005].tif
+/// ./samples/small/foo_bar.exr
 /// ```
 ///
-/// ### Example of output with non exr file
+/// ### Example of output with missing frames
 ///
 /// ```bash
-/// ./samples/small/foo.exr@None
+/// ./samples/big/RenderPass_Ncam_1_[00000:00041,00043:00096].exr
 /// ```
 ///
 /// ### Example as a library
 ///
 /// ```rust
-/// use framels::{basic_listing, parse_dir, paths::{Paths,Join}};
+/// use cls::{basic_listing, parse_dir, paths::{Paths,Join}};
 ///
 /// fn main() {
 ///     // Perform directory listing
@@ -325,7 +362,7 @@ pub fn basic_listing(frames: Paths, multithreaded: bool) -> PathsPacked {
             if value[0] == "None" && value.len() == 1 {
                 key
             } else {
-                format!("{}@{}", key, create_frame_string(value))
+                pack_sequence(&key, value)
             }
         })
         .collect();
@@ -343,8 +380,9 @@ pub fn basic_listing(frames: Paths, multithreaded: bool) -> PathsPacked {
 /// and print the exr metadata of the file
 fn get_exr_metada(root_path: &String, path: &String) -> String {
     if path.ends_with(".exr") {
-        let path = format!("{}{}", root_path, path);
-        read_meta(path)
+        // Join as a path, the root is not always ending with a separator
+        let path: PathBuf = PathBuf::from(root_path).join(path);
+        read_meta(path.to_string_lossy().into_owned())
     } else {
         "Not an exr".to_string()
     }
@@ -367,7 +405,7 @@ fn get_exr_metada(root_path: &String, path: &String) -> String {
 ///
 /// ### Example of output
 /// ```bash
-/// ./samples/small/RenderPass_Beauty_1_*****.exr@0-9    1920x1080, RGBA
+/// ./samples/small/RenderPass_Beauty_1_[00000:00009].exr    1920x1080, RGBA
 /// ```
 /// ### Example of output with non exr file
 /// ```bash
@@ -381,11 +419,12 @@ pub fn extended_listing(root_path: String, frames: Paths, multithreaded: bool) -
             out_frames.push_metadata(get_exr_metada(&root_path, &key));
             out_frames.push_paths(key.into());
         } else {
-            let to = value.first().unwrap();
-            let from = String::from_utf8(vec![b'*'; to.len()]).unwrap();
-            let new_path = &key.replace(&from, to);
+            // The metadata are read from the first listed frame of the sequence
+            let first: &String = value.first().unwrap();
+            let (head, tail) = split_masked(&key, first.len());
+            let new_path: String = format!("{}{}{}", head, first, tail);
             out_frames.push_metadata(get_exr_metada(&root_path, &new_path));
-            out_frames.push_paths(format!("{}@{}", key, create_frame_string(value)).into());
+            out_frames.push_paths(pack_sequence(&key, value).into());
         }
     }
     out_frames
@@ -402,6 +441,14 @@ fn test_handle_none() {
     let source: &str = "foobar.exr";
     let expected: (String, String) = (source.to_string(), "None".to_string());
     assert_eq!(expected, extract_regex(source))
+}
+
+#[test]
+fn test_regex_ascii_digits_only() {
+    let source: &str = "toto_٠٠١.exr";
+    let expected: (String, String) = (source.to_string(), "None".to_string());
+    assert_eq!(expected, extract_regex(source));
+    assert_eq!(expected, extract_regex_simd(source));
 }
 
 #[test]
@@ -443,6 +490,47 @@ fn test_create_frame_string() {
         "003".to_string(),
         "002".to_string(),
     ];
-    let expected: String = "1-3,5".to_string();
+    let expected: String = "001:003,005".to_string();
     assert_eq!(expected, create_frame_string(source));
+}
+#[test]
+fn test_regex_mask_only_frames() {
+    let source: &str = "shot_010/toto_010.exr";
+    let expected: (String, String) = ("shot_010/toto_***.exr".to_string(), "010".to_string());
+    assert_eq!(expected, extract_regex(source));
+    assert_eq!(expected, extract_regex_simd(source));
+}
+#[test]
+fn test_pack_sequence() {
+    let source: Vec<String> = (0..=96).map(|x| format!("{:05}", x)).collect();
+    let expected: String = "RenderPass_Pcam_1_[00000:00096].exr".to_string();
+    assert_eq!(
+        expected,
+        pack_sequence("RenderPass_Pcam_1_*****.exr", source)
+    );
+}
+#[test]
+fn test_pack_sequence_single_frame() {
+    let source: Vec<String> = vec!["074".to_string()];
+    let expected: String = "RenderPass_Occlusion_1_[074].exr".to_string();
+    assert_eq!(
+        expected,
+        pack_sequence("RenderPass_Occlusion_1_***.exr", source)
+    );
+}
+#[test]
+fn test_basic_listing() {
+    let source: Paths = Paths::from(vec![
+        "toto.0158.jpg".into(),
+        "toto.0159.jpg".into(),
+        "toto.0161.jpg".into(),
+        "toto.160.jpg".into(),
+        "foo.exr".into(),
+    ]);
+    let expected: Vec<PathBuf> = vec![
+        "foo.exr".into(),
+        "toto.[0158:0159,0161].jpg".into(),
+        "toto.[160].jpg".into(),
+    ];
+    assert_eq!(expected, basic_listing(source, false).get_paths().to_vec());
 }

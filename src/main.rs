@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use clap::Parser;
-use framels::{
+use cls::{
     basic_listing, extended_listing, parse_dir,
     paths::{Join, Paths},
     recursive_dir,
